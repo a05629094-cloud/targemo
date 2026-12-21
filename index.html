@@ -52,9 +52,11 @@ header{
 .iconbtn.on{background:var(--chip);border-color:var(--chip-line);color:var(--gold-dark)}
 main{max-width:760px;margin:0 auto;padding:12px 14px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
-.langbar{display:flex;align-items:center;gap:6px;padding:6px;margin-bottom:10px}
+.langbar{display:flex;align-items:flex-start;gap:6px;padding:6px;margin-bottom:10px}
+.langwrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.lbl{font-size:10px;font-weight:800;color:var(--muted);padding-inline-start:10px;letter-spacing:.2px}
 .lang{
-  flex:1;min-width:0;border:0;background:transparent;color:var(--ink);
+  width:100%;border:0;background:transparent;color:var(--ink);
   font-family:inherit;font-size:15px;font-weight:700;padding:9px 8px;border-radius:11px;
   cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
 }
@@ -62,7 +64,7 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 0}
 .lang .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lang .cv{color:var(--muted);font-size:10px;flex:none}
 .swap{
-  border:1px solid var(--line);background:var(--soft);color:var(--gold-dark);
+  margin-top:12px;border:1px solid var(--line);background:var(--soft);color:var(--gold-dark);
   width:38px;height:38px;border-radius:50%;font-size:16px;cursor:pointer;flex:none;padding:0;
   transition:transform .2s ease;
 }
@@ -97,6 +99,7 @@ textarea::placeholder{color:var(--muted);opacity:.75}
 .out .txt.ph{color:var(--muted);font-size:16px;font-weight:600}
 .outbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 .detected{font-size:11px;color:var(--muted);margin-top:2px}
+.pairline{font-size:11.5px;color:var(--gold-dark);font-weight:700;margin-top:2px}
 h2.sec{font-size:14px;font-weight:800;color:var(--muted);margin:18px 4px 8px;display:flex;align-items:center;gap:8px}
 h2.sec button{margin-inline-start:auto}
 .hist{padding:4px 0;overflow:hidden}
@@ -168,9 +171,13 @@ footer b{color:var(--gold-dark)}
 
 <main>
   <div class="card langbar">
-    <button class="lang" id="srcBtn"><span class="nm">اكتشاف اللغة</span><span class="cv">▾</span></button>
+    <div class="langwrap"><span class="lbl">من</span>
+      <button class="lang" id="srcBtn"><span class="nm">العربية</span><span class="cv">▾</span></button>
+    </div>
     <button class="swap" id="swapBtn" aria-label="تبديل اللغات">⇄</button>
-    <button class="lang" id="tgtBtn"><span class="nm">العربية</span><span class="cv">▾</span></button>
+    <div class="langwrap"><span class="lbl">إلى</span>
+      <button class="lang" id="tgtBtn"><span class="nm">الإنجليزية</span><span class="cv">▾</span></button>
+    </div>
   </div>
 
   <div class="chips" id="chips"></div>
@@ -191,6 +198,7 @@ footer b{color:var(--gold-dark)}
   <div class="card out">
     <div class="txt ph" id="output">الترجمة هتظهر هنا</div>
     <div class="detected" id="detected"></div>
+    <div class="pairline" id="pairLine"></div>
     <div class="outbar">
       <button class="mini" id="copyBtn" disabled>📋 نسخ</button>
       <button class="mini" id="speakOutBtn" disabled>🔊 سماع</button>
@@ -236,7 +244,7 @@ footer b{color:var(--gold-dark)}
 "use strict";
 /* ---------- languages ---------- */
 var LANGS=[
-["auto","اكتشاف اللغة","Auto detect"],
+["auto","اكتشاف تلقائي (اختياري)","Auto detect"],
 ["ar","العربية","Arabic"],["en","الإنجليزية","English"],
 ["fr","الفرنسية","French"],["de","الألمانية","German"],["es","الإسبانية","Spanish"],["it","الإيطالية","Italian"],
 ["tr","التركية","Turkish"],["ru","الروسية","Russian"],["zh-CN","الصينية (المبسطة)","Chinese Simplified"],
@@ -280,7 +288,7 @@ var RTL={ar:1,he:1,fa:1,ur:1,ckb:1,ps:1,sd:1,ug:1,yi:1,dv:1};
 
 /* ---------- state ---------- */
 var S={
-  src:"auto", tgt:"ar", text:"", out:"", detected:"",
+  src:"ar", tgt:"en", text:"", out:"", detected:"",
   auto:localStorage.getItem("targemo.auto")!=="0",
   theme:localStorage.getItem("targemo.theme")||"light",
   history:(function(){try{return JSON.parse(localStorage.getItem("targemo.history")||"[]")}catch(e){return []}})()
@@ -357,18 +365,23 @@ function translateOne(sl,tl,q){
   });
 }
 function translateAll(sl,tl,text){
-  var parts=chunkText(text,1200);
-  var seq=Promise.resolve(),results=[],detected=null;
-  parts.forEach(function(p,idx){
-    seq=seq.then(function(){
-      return translateOne(sl,tl,p).then(function(r){
-        results[idx]=r.text.replace(/\s+$/,"");
-        if(!detected&&r.detected)detected=r.detected;
+  var paras=text.split(/\n+/),detected=null,seq=Promise.resolve(),out=[];
+  paras.forEach(function(para,pi){
+    var clean=para.trim();
+    if(!clean){out[pi]="";return;}
+    var parts=chunkText(clean,1200),got=[];
+    parts.forEach(function(p,idx){
+      seq=seq.then(function(){
+        return translateOne(sl,tl,p).then(function(r){
+          got[idx]=r.text.replace(/\s+$/,"").replace(/^\s+/,"");
+          if(!detected&&r.detected)detected=r.detected;
+        });
       });
     });
+    seq=seq.then(function(){out[pi]=got.join(" ").replace(/\s{2,}/g," ");});
   });
   return seq.then(function(){
-    return {text:results.join(" ").replace(/\s{2,}/g," ").trim(),detected:detected};
+    return {text:out.join("\n").trim(),detected:detected};
   });
 }
 
@@ -412,6 +425,7 @@ function renderOut(){
   var has=!!S.out;
   ["copyBtn","speakOutBtn","shareBtn","revBtn"].forEach(function(id){$(id).disabled=!has});
   $("detected").textContent=(S.src==="auto"&&S.detected)?("اللغة المكتشفة: "+nameOf(S.detected)):"";
+  $("pairLine").textContent=(S.src==="auto"?"اكتشاف تلقائي":nameOf(S.src))+" ← "+nameOf(S.tgt);
 }
 function renderHist(){
   var h=$("hist");
@@ -458,13 +472,7 @@ function doTranslate(){
   if(!text){toast("اكتب حاجة الأول");return;}
   if(text.length>5000){toast("النص طويل أوي — أقصى حاجة 5000 حرف");return;}
   if(busy)return;
-  if(S.src!=="auto"&&S.src===S.tgt){toast("اللغتين زي بعض");return;}
-  /* smart direction: Arabic text -> English, Latin text -> Arabic */
-  if(S.src==="auto"){
-    var hasAr=/[\u0600-\u06FF]/.test(text), hasLatin=/[A-Za-z]/.test(text);
-    if(hasAr&&!hasLatin&&S.tgt==="ar"){S.tgt="en";renderLangs();}
-    else if(hasLatin&&!hasAr&&S.tgt==="en"){S.tgt="ar";renderLangs();}
-  }
+  if(S.src===S.tgt){toast("اللغة المصدر والهدف زي بعض — اضغط ⇄ أو غيّر واحدة");return;}
   busy=true;$("goBtn").disabled=true;setStatus("بترجم…");
   var t0=Date.now();
   translateAll(S.src,S.tgt,text).then(function(r){
