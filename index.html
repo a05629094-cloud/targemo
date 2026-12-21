@@ -74,7 +74,7 @@ textarea{
   font-family:inherit;font-size:17px;line-height:1.75;min-height:118px;padding:0;
 }
 textarea::placeholder{color:var(--muted);opacity:.75}
-.tools{display:flex;align-items:center;gap:6px;padding-top:6px;border-top:1px dashed var(--line);margin-top:6px}
+.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--line);margin-top:6px}
 .count{font-size:12px;color:var(--muted);margin-inline-end:auto;font-variant-numeric:tabular-nums}
 .mini{
   border:1px solid var(--line);background:var(--soft);color:var(--ink);
@@ -183,6 +183,7 @@ footer b{color:var(--gold-dark)}
     <div class="tools">
       <span class="count" id="count">0 حرف</span>
       <button class="mini" id="pasteBtn">لصق</button>
+      <button class="mini" id="ocrBtn">📷 صورة</button>
       <button class="mini" id="speakSrcBtn">🔊 سماع</button>
       <button class="mini" id="clearBtn">مسح</button>
     </div>
@@ -204,6 +205,9 @@ footer b{color:var(--gold-dark)}
     </div>
   </div>
 
+  <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none">
+  <input type="file" id="galInput" accept="image/*" style="display:none">
+
   <h2 class="sec">آخر الترجمات <button class="mini" id="clearHistBtn">مسح الكل</button></h2>
   <div class="card hist" id="hist"><div class="empty">لسه مفيش ترجمات محفوظة</div></div>
 </main>
@@ -212,6 +216,18 @@ footer b{color:var(--gold-dark)}
 
 <div class="toast" id="toast"></div>
 
+
+<div class="sheet" id="ocrSheet">
+  <div class="bg" id="ocrBg"></div>
+  <div class="panel">
+    <div class="head"><b>ترجمة صورة</b></div>
+    <div class="about">
+      <p class="anote">النص بيتقري من الصورة على جهازك، والصورة نفسها مش بتترفع لأي سيرفر. قراءة الصور أدق لو الصورة واضحة وإضاءتها كويسة.</p>
+      <button class="go" id="ocrCam" style="width:100%;margin-bottom:8px">📷 صوّر دلوقتي</button>
+      <button class="mini" id="ocrGal" style="width:100%;padding:12px">🖼️ اختار صورة من المعرض</button>
+    </div>
+  </div>
+</div>
 
 <div class="sheet" id="infoSheet">
   <div class="bg" id="infoBg"></div>
@@ -542,6 +558,78 @@ function fillLangs(q){
   if(!box.children.length){var d=document.createElement("div");d.className="empty";d.textContent="مفيش لغة بالاسم ده";box.appendChild(d);}
 }
 
+/* ---------- image OCR (on-device, free) ---------- */
+var ocrBusy=false;
+function loadTesseract(){
+  if(window.Tesseract)return Promise.resolve(window.Tesseract);
+  if(window.__tessP)return window.__tessP;
+  window.__tessP=new Promise(function(res,rej){
+    var sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+    sc.onload=function(){window.Tesseract?res(window.Tesseract):rej(new Error("no-tesseract"))};
+    sc.onerror=function(){rej(new Error("script"))};
+    document.head.appendChild(sc);
+  });
+  return window.__tessP;
+}
+function shrinkImage(file,maxSide){
+  return new Promise(function(res,rej){
+    var img=new Image(),url=URL.createObjectURL(file);
+    img.onload=function(){
+      var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+      if(!w||!h){URL.revokeObjectURL(url);rej(new Error("bad-image"));return;}
+      var k=Math.min(1,maxSide/Math.max(w,h));
+      var c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(w*k));
+      c.height=Math.max(1,Math.round(h*k));
+      var ctx=c.getContext("2d");
+      ctx.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg",0.9));
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("load-image"))};
+    img.src=url;
+  });
+}
+function handlePhoto(file){
+  if(!file)return;
+  if(ocrBusy)return;
+  if(!navigator.onLine){toast("قراءة الصور محتاجة إنترنت أول مرة");return;}
+  ocrBusy=true;
+  $("ocrBtn").disabled=true;
+  setStatus("بجهز الصورة…");
+  shrinkImage(file,1800).then(function(dataUrl){
+    setStatus("بقرأ الصورة…");
+    return loadTesseract().then(function(T){
+      return T.createWorker("ara+eng",1,{
+        langPath:"https://tessdata.projectnaptha.com/4.0.0_fast",
+        logger:function(m){
+          if(m&&m.status==="recognizing text")setStatus("بقرأ الصورة… "+Math.round((m.progress||0)*100)+"%");
+        }
+      }).then(function(worker){
+        return worker.recognize(dataUrl).then(function(out){
+          return worker.terminate().then(function(){
+            return (out&&out.data&&out.data.text)||"";
+          });
+        });
+      });
+    });
+  }).then(function(text){
+    text=(text||"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+    if(!text){setStatus("");toast("مقدرتش أقرا نص في الصورة — جرّب صورة أوضح");return;}
+    $("input").value=text;
+    updateCount();
+    setStatus("");
+    toast("الصورة اتقرت — راجع النص وعدّله لو محتاج");
+    doTranslate();
+  }).catch(function(e){
+    setStatus("");
+    toast("مش قادر أقرا الصورة، جرّب صورة تانية");
+  }).then(function(){
+    ocrBusy=false;$("ocrBtn").disabled=false;
+  });
+}
+
 /* ---------- copy / share ---------- */
 function copyText(t){
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -601,6 +689,12 @@ $("clearHistBtn").onclick=function(){
   S.history=[];save();renderHist();toast("اتمسح السجل");
 };
 $("sheetBg").onclick=function(){$("sheet").classList.remove("open")};
+$("ocrBtn").onclick=function(){$("ocrSheet").classList.add("open")};
+$("ocrBg").onclick=function(){$("ocrSheet").classList.remove("open")};
+$("ocrCam").onclick=function(){$("ocrSheet").classList.remove("open");$("camInput").click()};
+$("ocrGal").onclick=function(){$("ocrSheet").classList.remove("open");$("galInput").click()};
+$("camInput").onchange=function(e){handlePhoto(e.target.files&&e.target.files[0]);this.value=""};
+$("galInput").onchange=function(e){handlePhoto(e.target.files&&e.target.files[0]);this.value=""};
 $("infoBtn").onclick=function(){$("infoSheet").classList.add("open")};
 $("infoBg").onclick=function(){$("infoSheet").classList.remove("open")};
 $("infoClose").onclick=function(){$("infoSheet").classList.remove("open")};
