@@ -123,6 +123,12 @@ html[dir="rtl"] .hitem .a{text-align:left}
 .cambar .go{flex:1}
 .cambar .mini{background:rgba(255,255,255,.92);border-color:transparent}
 .cambar .mini.on{background:var(--gold);color:#fff}
+.dictfoot{padding:10px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.ditem{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.ditem .dt{flex:1;min-width:0}
+.ditem .dw{font-size:14.5px;font-weight:800;color:var(--ink);word-break:break-word}
+.ditem .dt2{font-size:13px;color:var(--muted);margin-top:2px;word-break:break-word}
+.ditem .dp{font-size:10px;color:var(--gold-dark);background:var(--chip);border:1px solid var(--chip-line);border-radius:6px;padding:2px 6px;flex:none;font-weight:700}
 .linkinput{width:100%;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:11px;padding:12px;font-family:inherit;font-size:14px;outline:0;margin-bottom:10px}
 .vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .toast{
@@ -191,6 +197,7 @@ footer b{color:var(--gold-dark)}
     <div class="brand"><b>ترجمو</b><span>مترجم فوري</span></div>
     <button class="iconbtn" id="autoBtn" title="الترجمة التلقائية أثناء الكتابة" aria-label="الترجمة التلقائية">⚡</button>
     <button class="iconbtn" id="themeBtn" title="الوضع الليلي" aria-label="الوضع الليلي">🌙</button>
+    <button class="iconbtn" id="dictBtn" title="قاموسي" aria-label="قاموسي">📖</button>
     <button class="iconbtn" id="infoBtn" title="عن التطبيق" aria-label="عن التطبيق">i</button>
   </div>
 </header>
@@ -240,6 +247,7 @@ footer b{color:var(--gold-dark)}
       <button class="mini" id="shareImgBtn" disabled>🖼️ صورة</button>
       <button class="mini" id="waBtn" disabled>💬 واتساب</button>
       <button class="mini" id="saveBtn" disabled>💾 ملف</button>
+      <button class="mini" id="dictAddBtn" disabled>➕ قاموسي</button>
       <button class="mini" id="revBtn" disabled>↺ ترجمة عكسية</button>
     </div>
   </div>
@@ -285,6 +293,15 @@ footer b{color:var(--gold-dark)}
     <button class="go" id="camShoot">اقرا وترجم</button>
     <button class="mini" id="camAutoBtn">تلقائي</button>
     <button class="mini" id="camClose">إغلاق</button>
+  </div>
+</div>
+
+<div class="sheet" id="dictSheet">
+  <div class="bg" id="dictBg"></div>
+  <div class="panel">
+    <div class="head"><b>قاموسي</b><input id="dictSearch" placeholder="دوّر في الكلمات…" autocomplete="off"></div>
+    <div class="langs" id="dictList"></div>
+    <div class="dictfoot"><button class="mini" id="dictClear">مسح القاموس كله</button></div>
   </div>
 </div>
 
@@ -403,7 +420,9 @@ var S={
   auto:localStorage.getItem("targemo.auto")!=="0",
   favOnly:false,
   theme:localStorage.getItem("targemo.theme")||"light",
-  history:(function(){try{return JSON.parse(localStorage.getItem("targemo.history")||"[]")}catch(e){return []}})()
+  history:(function(){try{return JSON.parse(localStorage.getItem("targemo.history")||"[]")}catch(e){return []}})(),
+  dict:(function(){try{return JSON.parse(localStorage.getItem("targemo.dict")||"[]")}catch(e){return []}})(),
+  dictQuery:""
 };
 var $=function(id){return document.getElementById(id)};
 
@@ -535,7 +554,7 @@ function renderOut(){
   o.className="txt"+(S.out?"":" ph");
   o.setAttribute("dir",S.out?(RTL[S.tgt]?"rtl":"ltr"):"rtl");
   var has=!!S.out;
-  ["copyBtn","speakOutBtn","slowBtn","shareBtn","shareImgBtn","waBtn","saveBtn","revBtn"].forEach(function(id){$(id).disabled=!has});
+  ["copyBtn","speakOutBtn","slowBtn","shareBtn","shareImgBtn","waBtn","saveBtn","dictAddBtn","revBtn"].forEach(function(id){$(id).disabled=!has});
   $("detected").textContent=(S.src==="auto"&&S.detected)?("اللغة المكتشفة: "+nameOf(S.detected)):"";
   $("pairLine").textContent=(S.src==="auto"?"اكتشاف تلقائي":nameOf(S.src))+" ← "+nameOf(S.tgt);
 }
@@ -989,6 +1008,61 @@ function saveTranslation(){
   toast("الملف اتحفظ");
 }
 
+/* ---------- my dictionary ---------- */
+function saveDict(){
+  try{localStorage.setItem("targemo.dict",JSON.stringify(S.dict.slice(0,500)))}catch(e){}
+}
+function addToDict(){
+  if(!S.out)return;
+  var w=(S.text||"").trim(), t=(S.out||"").trim();
+  if(!w||!t)return;
+  var sl=(S.src==="auto"?(S.detected||"ar"):S.src);
+  var exists=S.dict.some(function(d){return d.w===w&&d.t===t&&d.sl===sl&&d.tl===S.tgt});
+  if(exists){toast("الكلمة دي محفوظة في القاموس بالفعل");return;}
+  S.dict.unshift({w:w.slice(0,300),t:t.slice(0,300),sl:sl,tl:S.tgt,t:Date.now()});
+  saveDict();renderDict();
+  toast("اتحفظت في قاموسي 📖");
+}
+function renderDict(){
+  var box=$("dictList");
+  if(!box)return;
+  var q=(S.dictQuery||"").trim().toLowerCase();
+  var list=S.dict.filter(function(d){
+    if(!q)return true;
+    return (d.w+" "+d.t).toLowerCase().indexOf(q)>-1;
+  });
+  box.innerHTML="";
+  if(!list.length){
+    var e=document.createElement("div");e.className="empty";
+    e.textContent=S.dict.length?"مفيش كلمة بالاسم ده":"القاموس فاضي — ترجم أي حاجة واضغط «➕ قاموسي»";
+    box.appendChild(e);return;
+  }
+  list.forEach(function(d){
+    var row=document.createElement("div");row.className="ditem";
+    var dt=document.createElement("div");dt.className="dt";
+    var w=document.createElement("div");w.className="dw";w.textContent=d.w;
+    var t=document.createElement("div");t.className="dt2";t.textContent=d.t;
+    dt.appendChild(w);dt.appendChild(t);
+    var p=document.createElement("span");p.className="dp";p.textContent=d.sl+"→"+d.tl;
+    var x=document.createElement("button");x.className="del";x.textContent="✕";x.setAttribute("aria-label","مسح");
+    x.onclick=function(ev){
+      ev.stopPropagation();
+      var i=S.dict.indexOf(d);
+      if(i>-1)S.dict.splice(i,1);
+      saveDict();renderDict();toast("اتشالت من القاموس");
+    };
+    row.appendChild(dt);row.appendChild(p);row.appendChild(x);
+    row.onclick=function(){
+      $("dictSheet").classList.remove("open");
+      $("input").value=d.w;updateCount();
+      S.src=d.sl;S.tgt=d.tl;savePrefs();renderLangs();
+      S.out=d.t;renderOut();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    box.appendChild(row);
+  });
+}
+
 /* ---------- share translation as an image ---------- */
 function wrapLines(ctx,text,font,maxW){
   ctx.font=font;
@@ -1152,6 +1226,14 @@ $("revBtn").onclick=function(){
 };
 $("shareImgBtn").onclick=shareAsImage;
 $("saveBtn").onclick=saveTranslation;
+$("dictBtn").onclick=function(){renderDict();$("dictSheet").classList.add("open")};
+$("dictBg").onclick=function(){$("dictSheet").classList.remove("open")};
+$("dictAddBtn").onclick=addToDict;
+$("dictSearch").oninput=function(){S.dictQuery=this.value;renderDict()};
+$("dictClear").onclick=function(){
+  if(!S.dict.length){toast("القاموس فاضي أصلًا");return;}
+  S.dict=[];saveDict();renderDict();toast("اتمسح القاموس");
+};
 $("micBtn").onclick=startMic;
 $("docBtn").onclick=function(){$("docSheet").classList.add("open")};
 $("docBg").onclick=function(){$("docSheet").classList.remove("open")};
@@ -1231,7 +1313,7 @@ window.addEventListener("offline",function(){toast("مفيش نت — الترج
 /* ---------- boot ---------- */
 applyTheme();
 $("autoBtn").classList.toggle("on",S.auto);
-renderLangs();renderOut();renderHist();updateCount();
+renderLangs();renderOut();renderHist();renderDict();updateCount();
 setTimeout(function(){readSharedText();},120);
 if("serviceWorker" in navigator){
   window.addEventListener("load",function(){
