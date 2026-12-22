@@ -1,6 +1,6 @@
 /* ترجمو — service worker: offline shell, always-fresh HTML */
-var CACHE="targemo-v2";
-var SHELL=["./","./index.html", './install-app.js?v=1',"./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./cairo-arabic.woff2","./cairo-latin.woff2"];
+var CACHE="targemo-v3";
+var SHELL=["./","./index.html", './install-app.js?v=1',"./phrases.js?v=1","./targemo-plus.js?v=1","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./cairo-arabic.woff2","./cairo-latin.woff2"];
 self.addEventListener("install",function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL).catch(function(){})}));
