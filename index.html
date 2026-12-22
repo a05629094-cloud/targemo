@@ -220,7 +220,7 @@ footer b{color:var(--gold-dark)}
 
 <div class="offbar" id="offBar" hidden>مفيش نت دلوقتي — المحفوظات (السجل والمفضلة والقاموس) شغالة عادي، والترجمة الجديدة محتاجة نت.</div>
 <div class="offbar" id="clipBar" hidden style="display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap">
-  <span>في نص في الحافظة — أترجمهولك؟</span>
+  <span id="clipPreview">في نص في الحافظة — أترجمهولك؟</span>
   <button class="mini" id="clipYes">ترجمه</button>
   <button class="mini" id="clipNo">مش دلوقتي</button>
 </div>
@@ -244,6 +244,7 @@ footer b{color:var(--gold-dark)}
     <div class="tools">
       <span class="count" id="count">0 حرف</span>
       <button class="mini" id="pasteBtn">لصق</button>
+      <button class="mini" id="clipBtn">📋 من الحافظة</button>
       <button class="mini" id="ocrBtn">📷 صورة</button>
       <button class="mini" id="micBtn">🎤 اتكلم</button>
       <button class="mini" id="linkBtn">🔗 لينك</button>
@@ -389,7 +390,7 @@ footer b{color:var(--gold-dark)}
       <div class="arow"><span>صانع التطبيق</span><b>علي أحمد</b></div>
       <div class="arow"><span>الإصدار</span><b>1.0</b></div>
       <div class="arow"><span>السعر</span><b>مجاني</b></div>
-      <div class="arow"><span>ترجمة الحافظة أوتوماتيك عند الفتح</span><button class="mini" id="clipToggle">شغالة</button></div>
+      <div class="arow"><span>زر «من الحافظة» في الأدوات</span><button class="mini" id="clipToggle">شغالة</button></div>
       <p class="anote">الترجمة نفسها محتاجة إنترنت. التطبيق بيفتح ويشتغل أوفلاين، والسجل محفوظ على جهازك بس. مفيش تسجيل ولا إعلانات ولا تتبع.</p>
       <button class="mini" id="shareApp" style="width:100%;padding:12px;margin-bottom:8px">🔗 شارك التطبيق مع حد</button>
       <button class="go" id="infoClose" style="width:100%">تمام</button>
@@ -1226,19 +1227,23 @@ function clipPaste(t){
   doTranslate();
   return true;
 }
-function tryClipboard(auto){
-  if(S.clipOff)return;
-  if($("input").value.trim())return;
-  if(!navigator.clipboard||!navigator.clipboard.readText)return;
+var clipPending="";
+function askClipboard(){
+  if(!navigator.clipboard||!navigator.clipboard.readText){toast("المتصفح مش بيسمح بقراءة الحافظة");return;}
   navigator.clipboard.readText().then(function(t){
-    if(!clipPaste(t)&&auto){}
-  }).catch(function(){
-    if(auto&&localStorage.getItem("targemo.clipAsk")!=="0")$("clipBar").hidden=false;
-  });
+    t=(t||"").trim();
+    if(!t){toast("الحافظة فاضية");return;}
+    clipPending=t;
+    var pv=t.length>70?t.slice(0,70)+"…":t;
+    $("clipPreview").textContent="في نص في الحافظة: «"+pv+"» — أترجمهولك؟";
+    $("clipBar").hidden=false;
+  }).catch(function(){toast("اسمح للمتصفح يقرا الحافظة");});
 }
 function paintClipToggle(){
   var b=$("clipToggle");
-  if(b)b.textContent=S.clipOff?"مقفولة":"شغالة";
+  if(b)b.textContent=S.clipOff?"مقفول":"شغال";
+  var c=$("clipBtn");
+  if(c)c.hidden=!!S.clipOff;
 }
 
 /* ---------- my dictionary ---------- */
@@ -1460,22 +1465,22 @@ $("revBtn").onclick=function(){
 $("shareImgBtn").onclick=shareAsImage;
 $("saveBtn").onclick=saveTranslation;
 $("dictBtn").onclick=function(){renderDict();$("dictSheet").classList.add("open")};
+$("clipBtn").onclick=askClipboard;
 $("clipYes").onclick=function(){
   $("clipBar").hidden=true;
-  if(!navigator.clipboard||!navigator.clipboard.readText){toast("المتصفح مش بيسمح بقراءة الحافظة");return;}
-  navigator.clipboard.readText().then(function(t){
-    if(!clipPaste(t))toast("الحافظة فاضية");
-  }).catch(function(){toast("اسمح للمتصفح يقرا الحافظة");});
+  var t=clipPending;clipPending="";
+  if(!t){toast("الحافظة فاضية");return;}
+  clipPaste(t);
 };
 $("clipNo").onclick=function(){
   $("clipBar").hidden=true;
-  try{localStorage.setItem("targemo.clipAsk","0")}catch(e){}
+  clipPending="";
 };
 $("clipToggle").onclick=function(){
   S.clipOff=!S.clipOff;
   try{localStorage.setItem("targemo.clipOff",S.clipOff?"1":"0")}catch(e){}
   paintClipToggle();
-  toast(S.clipOff?"ترجمة الحافظة اتقفلت":"ترجمة الحافظة شغالة");
+  toast(S.clipOff?"زر الحافظة اتقفل":"زر الحافظة ظاهر");
 };
 $("dictBg").onclick=function(){$("dictSheet").classList.remove("open")};
 $("dictAddBtn").onclick=addToDict;
@@ -1580,7 +1585,7 @@ $("autoBtn").classList.toggle("on",S.auto);
 renderLangs();renderOut();renderHist();renderDict();updateCount();
 setTimeout(function(){
   paintClipToggle();
-  if(!readSharedText())setTimeout(function(){tryClipboard(true);},700);
+  readSharedText();
 },120);
 if("serviceWorker" in navigator){
   window.addEventListener("load",function(){
