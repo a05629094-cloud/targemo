@@ -276,37 +276,7 @@ h1,h2,h3{letter-spacing:0;text-wrap:balance}
 .insta-strip{padding:8px 12px;border-radius:14px}
 .offbar{line-height:1.7}
 @media (prefers-reduced-motion:reduce){.card,.mini,.go{transition:none}}
-/* responsive: tablet / desktop / TV (الموبايل زي ما هو) */
-@media(min-width:900px){
-  main{max-width:900px;padding:16px 22px 0}
-  .hrow,footer,.offbar{max-width:900px}
-}
-@media(min-width:1000px){
-  main{max-width:1120px;padding:18px 26px 0}
-  .hrow,footer,.offbar{max-width:1120px}
-  #textMode{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start}
-  #textMode .editor{grid-column:1;grid-row:1}
-  #textMode .gobar{grid-column:1;grid-row:2}
-  #textMode .status{grid-column:1;grid-row:3}
-  #textMode .out{grid-column:2;grid-row:1/span 4;margin-top:0}
-  #textMode .privacy{grid-column:1/-1;grid-row:5}
-  .editor textarea{min-height:200px}
-  .out .txt{min-height:200px}
-}
-@media(min-width:1600px){
-  html,body{font-size:18px}
-  main{max-width:1440px;padding:24px 64px 0}
-  .hrow,footer,.offbar{max-width:1440px}
-  .editor textarea{min-height:260px;font-size:17px}
-  .out .txt{font-size:22px;min-height:260px}
-  .mini,.mode,.go{min-height:44px;font-size:14px}
-  .sheet,.modal{max-width:900px}
-}
-@media(min-width:2100px){
-  main{max-width:1760px;padding:28px 96px 0}
-  .hrow,footer,.offbar{max-width:1760px}
-}
-a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:10px}
+
 
 </style>
 </head>
