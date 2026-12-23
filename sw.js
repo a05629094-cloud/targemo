@@ -1,5 +1,5 @@
 /* ترجمو — service worker: offline shell, always-fresh HTML */
-var CACHE="targemo-v7";
+var CACHE="targemo-v9";
 var SHELL=["./","./index.html", './install-app.js?v=1',"./phrases.js?v=1","./targemo-plus.js?v=1","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./cairo-arabic.woff2","./cairo-latin.woff2"];
 /* نخزّن نسخة نضيفة من كل ملف — ردود التحويل (308) متتخزّنش */
 function cleanFetch(u){

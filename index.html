@@ -830,6 +830,18 @@ function doTranslate(){
     setStatus(((Date.now()-t0)/1000).toFixed(1)+" ثانية");
     lastTranslated=text;lastPair=S.src+">"+S.tgt;
     pushHistory();
+    /* لو النص اللي كتبه بنفس لغة الترجمة، مفيش ترجمة بتحصل — نلفّ الاتجاه ونقول له */
+    if(S.detected&&S.detected===S.tgt){
+      var other=(S.detected==="ar")?"en":"ar";
+      if(S.src!=="auto"&&S.src!==S.detected)other=S.src;
+      var wasTgt=S.tgt;
+      return translateAll(S.detected,other,text).then(function(r3){
+        if(r3&&r3.text){S.out=r3.text;}
+        S.tgt=other;savePrefs();renderLangs();renderOut();
+        $("detected").textContent="النص اللي كتبته "+nameOf(S.detected)+"، والترجمة كانت لـ"+nameOf(wasTgt)+" كمان — حوّلتها لـ"+nameOf(other);
+        lastTranslated=text;lastPair=S.detected+">"+other;
+      });
+    }
     /* الاتجاه اليدوي: لو النص مش باللغة اللي اختارها، نقول له ونظبط الاتجاه على اللغة الحقيقية */
     if(S.src!=="auto"){
       var sameOut=((S.out||"").trim().toLowerCase()===(text||"").trim().toLowerCase());
