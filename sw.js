@@ -1,6 +1,6 @@
 /* ترجمو — service worker: offline shell, always-fresh HTML */
-var CACHE="targemo-v10";
-var SHELL=["./","./index.html", './install-app.js?v=1',"./phrases.js?v=1","./targemo-plus.js?v=1","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./cairo-arabic.woff2","./cairo-latin.woff2"];
+var CACHE="targemo-v11";
+var SHELL=["./","./index.html", './install-app.js?v=1',"./phrases.js?v=1","./targemo-plus.js?v=1","./manifest.webmanifest","./about.html","./faq.html","./contact.html","./privacy.html","./guides.html","./guide-translation-study.html","./guide-literal-translation.html","./pages.css","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./cairo-arabic.woff2","./cairo-latin.woff2"];
 /* نخزّن نسخة نضيفة من كل ملف — ردود التحويل (308) متتخزّنش */
 function cleanFetch(u){
   return fetch(new Request(u,{cache:"reload"})).then(function(r){
