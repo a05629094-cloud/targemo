@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B1B2B">
 <title>ترجمو — مترجم فوري</title>
-<meta name="description" content="ترجمو — مترجم سريع بين العربي والإنجليزي وأكتر من 100 لغة. ترجم، اسمع، انسخ، وشارك، من غير تسجيل.">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./favicon.ico" sizes="any">
-<link rel="shortcut icon" href="./favicon.ico">
-<link rel="icon" type="image/png" sizes="48x48" href="./icon-48.png">
-<link rel="icon" type="image/png" sizes="96x96" href="./icon-96.png">
-<link rel="icon" type="image/png" sizes="144x144" href="./icon-144.png">
-<link rel="icon" type="image/png" href="./icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./app-icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<meta name="description" content="ترجمو — مترجم سريع بين العربي والإنجليزي وأكتر من 100 لغة. ترجم، اسمع، انسخ، وشارك، من غير تسجيل ولا إعلانات.">
+<link rel="manifest" href="/targemo/manifest.webmanifest">
+<link rel="icon" href="/targemo/favicon.ico" sizes="any">
+<link rel="shortcut icon" href="/targemo/favicon.ico">
+<link rel="icon" type="image/png" sizes="48x48" href="/targemo/icon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/targemo/icon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="/targemo/icon-144.png">
+<link rel="icon" type="image/png" href="/targemo/icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/targemo/app-icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/targemo/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ترجمو">
 <style>
@@ -131,6 +131,12 @@ html[dir="rtl"] .hitem .a{text-align:left}
 .camtext{position:absolute;inset-inline:10px;bottom:96px;max-height:44%;overflow:auto;background:rgba(11,27,43,.82);color:#fff;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.8;white-space:pre-wrap;display:none}
 .camtext.on{display:block}
 .camtext small{display:block;font-size:12px;color:#C9A96A;margin-top:6px;direction:ltr;text-align:left}
+.camshot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
+.camshot.on{display:block}
+.cammsg{position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);background:rgba(11,27,43,.94);color:#fff;border-radius:16px;padding:16px 16px 14px;font-size:15px;line-height:1.9;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.cammsg[hidden]{display:none}
+.cammsg b{display:block;font-size:17px;margin-bottom:6px;color:#F2D9A6}
+.cammsg .mini{margin-top:12px;background:var(--gold);color:#fff;border-color:transparent;padding:9px 18px}
 .cambar{position:absolute;inset-inline:0;bottom:0;display:flex;gap:8px;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.65))}
 .cambar .go{flex:1}
 .cambar .mini{background:rgba(255,255,255,.92);border-color:transparent}
@@ -205,79 +211,6 @@ html[data-theme="dark"] .chip.act{color:#0A141E}
 footer{max-width:760px;margin:22px auto 0;padding:0 14px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.9}
 footer b{color:var(--gold-dark)}
 @media(min-width:640px){ body{font-size:17px} .out .txt{font-size:20px} }
-
-/* ---------- targemo plus (كاميرا، PDF، قاموس، صوت، عبارات) ---------- */
-.mode{font-size:13px}
-.voicewrap{padding:18px 14px 16px;text-align:center;margin-bottom:10px}
-.micbig{width:110px;height:110px;border-radius:50%;border:0;background:var(--btn-bg);color:var(--btn-ink);font-size:40px;display:grid;place-items:center;margin:2px auto 12px;cursor:pointer;transition:transform .15s ease}
-.micbig:active{transform:scale(.95)}
-.micbig.rec{background:var(--gold);color:#0B1B2B;animation:vpulse 1.5s infinite}
-@keyframes vpulse{0%{box-shadow:0 0 0 0 rgba(201,169,106,.5)}70%{box-shadow:0 0 0 20px rgba(201,169,106,0)}100%{box-shadow:0 0 0 0 rgba(201,169,106,0)}}
-.voicestate{font-size:14px;font-weight:800;color:var(--gold-dark);min-height:22px}
-.vpair{font-size:12px;color:var(--muted);margin-top:3px}
-.vcard{padding:12px 14px;margin-bottom:10px}
-.vcard .vl{font-size:11.5px;font-weight:800;color:var(--gold-dark);margin-bottom:3px}
-.vcard .vt{font-size:17px;line-height:1.75;white-space:pre-wrap;word-break:break-word;min-height:26px}
-.vlog{overflow:hidden}
-.vrow{padding:10px 14px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.7}
-.vrow:last-child{border-bottom:0}
-.vrow .q{font-weight:800}
-.vrow .a{color:var(--muted);margin-top:2px}
-.dtabs{display:flex;gap:6px;padding:0 14px 8px}
-.dtab{flex:1;border:1px solid var(--line);background:var(--soft);color:var(--muted);font-family:inherit;font-weight:800;font-size:13px;padding:9px;border-radius:10px;cursor:pointer}
-.dtab.on{background:var(--chip);color:var(--ink);border-color:var(--chip-line)}
-.revcard{margin:6px 14px 10px;border:1px solid var(--line);border-radius:16px;background:var(--soft);padding:22px 14px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:8px}
-.revcard .rw{font-size:25px;font-weight:800;line-height:1.4}
-.revcard .rt{font-size:19px;font-weight:700;color:var(--gold-dark);line-height:1.5}
-.revcard .rh{font-size:12px;color:var(--muted)}
-.revbtns{display:flex;gap:8px;padding:0 14px 4px}
-.revbtns .go{font-size:14px;padding:11px}
-.revprog{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 10px}
-.addrow{display:flex;gap:6px;margin-bottom:8px}
-.addrow input{flex:1;min-width:0;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:9px 10px;font-family:inherit;font-size:13px;outline:0}
-.pdfprog{position:fixed;inset-inline:0;bottom:0;z-index:75;background:var(--card);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(11,27,43,.14)}
-.pdfprog .row{display:flex;align-items:center;gap:10px}
-.pdfprog .msg{flex:1;font-size:12.5px;color:var(--muted);line-height:1.6}
-.pdfprog .bar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin-top:8px}
-.pdfprog .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s ease}
-#camSnap{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-#camSnap.on{display:block}
-.camres{position:absolute;inset-inline:10px;bottom:96px;max-height:46%;overflow:auto;background:rgba(11,27,43,.88);color:#fff;border-radius:14px;padding:12px 14px;display:none}
-.camres.on{display:block}
-.camres .big{font-size:18px;font-weight:700;line-height:1.65;white-space:pre-wrap}
-.camres .small{font-size:11.5px;opacity:.7;margin-top:6px;line-height:1.6}
-.camres .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.camres .mini{background:rgba(255,255,255,.94);border-color:transparent;color:#0B1B2B}
-.phrwrap{overflow:auto;padding:4px 12px calc(14px + env(safe-area-inset-bottom))}
-.phrlang{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.phrcat{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}
-.phrcat .chip{flex:none}
-.phritem{display:flex;align-items:center;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:7px;background:var(--soft)}
-.phritem .pa{flex:1;min-width:0}
-.phritem .par{font-size:14px;font-weight:800}
-.phritem .ptr{font-size:13.5px;color:var(--muted);margin-top:2px;word-break:break-word}
-</style>
-<style>
-/* ===== لمسة أخيرة: إيقاع ومسافات وتفاعلات (ديسمبر 2026) ===== */
-body{line-height:1.8}
-h1,h2,h3{letter-spacing:0;text-wrap:balance}
-.card{border-radius:16px;transition:border-color .18s ease,box-shadow .18s ease}
-.card:focus-within{border-color:#C9A96A}
-.mini{min-height:36px;border-radius:11px;transition:transform .1s ease,background .18s ease}
-.mini:active{transform:scale(.97)}
-.go{min-height:54px;border-radius:16px;font-size:16.5px;box-shadow:0 12px 26px -18px rgba(11,27,43,.6);transition:transform .12s ease,filter .18s ease,box-shadow .18s ease}
-.go:active{transform:translateY(1px) scale(.995)}
-.go:disabled{opacity:.55;box-shadow:none}
-.mode{min-height:44px}
-.editor textarea{min-height:132px;line-height:1.9}
-.out .txt{line-height:2}
-.chips{gap:8px}
-.chip{min-height:38px}
-.insta-strip{padding:8px 12px;border-radius:14px}
-.offbar{line-height:1.7}
-@media (prefers-reduced-motion:reduce){.card,.mini,.go{transition:none}}
-
-
 </style>
 </head>
 <body>
@@ -308,8 +241,7 @@ h1,h2,h3{letter-spacing:0;text-wrap:balance}
 
   <div class="modes">
     <button class="mode on" id="modeText">ترجمة نص</button>
-    <button class="mode" id="modeChat">محادثة</button>
-    <button class="mode" id="modeVoice">🎤 صوت</button>
+    <button class="mode" id="modeChat">محادثة بين اتنين</button>
   </div>
 
   <div id="textMode">
@@ -323,7 +255,6 @@ h1,h2,h3{letter-spacing:0;text-wrap:balance}
       <button class="mini" id="micBtn">🎤 اتكلم</button>
       <button class="mini" id="linkBtn">🔗 لينك</button>
       <button class="mini" id="docBtn">📄 مستند</button>
-      <button class="mini" id="phrBtn">🧳 عبارات</button>
       <button class="mini" id="speakSrcBtn">🔊 سماع</button>
       <button class="mini" id="clearBtn">مسح</button>
     </div>
@@ -376,31 +307,6 @@ h1,h2,h3{letter-spacing:0;text-wrap:balance}
     <div class="privacy">كل طرف بيكتب أو يدوس 🎤 ويتكلم بلغته، والترجمة بتظهر في خانة التاني وتتسمع بصوت الجهاز على طول. الترجمة محتاجة إنترنت.</div>
   </div>
 
-  <div id="voiceMode" hidden>
-    <div class="card voicewrap">
-      <button class="micbig" id="vMic" aria-label="ابدأ الكلام">🎤</button>
-      <div class="voicestate" id="vState">دوس المايك واتكلم</div>
-      <div class="vpair" id="vPair">العربية → الإنجليزية</div>
-      <button class="mini" id="vAutoSpeak" style="margin-top:10px">🔊 بيسمعك الترجمة: شغال</button>
-    </div>
-    <div class="card vcard">
-      <div class="vl">اللي بتقوله</div>
-      <div class="vt" id="vSrcText">…</div>
-    </div>
-    <div class="card vcard">
-      <div class="vl">الترجمة</div>
-      <div class="vt" id="vOutText">…</div>
-      <div class="outbar">
-        <button class="mini" id="vSpeak">🔊 اسمعها</button>
-        <button class="mini" id="vCopy">📋 نسخ</button>
-        <button class="mini" id="vClear">مسح</button>
-      </div>
-    </div>
-    <div class="privacy">تحويل الكلام لنص بيحصل بخدمة المتصفح (كروم) وبيحتاج نت. غيّر اللغتين من الشريط اللي فوق، والترجمة بتتسمع لوحدها بعد كل جملة.</div>
-    <h2 class="sec">آخر اللي اتقال</h2>
-    <div class="card vlog" id="vLog"><div class="empty">لسه مفيش كلام</div></div>
-  </div>
-
   <div class="localnote">📥 السجل والمفضلة محفوظين على جهازك — بيتقروا من غير نت.</div>
   <h2 class="sec">آخر الترجمات
     <span class="hfilter"><button class="chip sm act" id="fAll">الكل</button><button class="chip sm" id="fFav">⭐ المفضلة</button></span>
@@ -409,39 +315,7 @@ h1,h2,h3{letter-spacing:0;text-wrap:balance}
   <div class="card hist" id="hist"><div class="empty">لسه مفيش ترجمات محفوظة</div></div>
 </main>
 
-<section style="max-width:760px;margin:34px auto 10px;padding:0 16px;line-height:1.95">
-  <h2 style="font-size:20px;margin:0 0 10px">إزاي تطلع أحسن ترجمة من ترجمو</h2>
-  <p style="margin:0 0 12px">أربع حاجات بتفرق في النتيجة أكتر من أي إعداد:</p>
-  <ol style="margin:0 0 14px;padding-inline-start:22px">
-    <li style="margin-bottom:8px"><b>ترجم جملة كاملة.</b> الكلمة لوحدها معناها بيتغير حسب الجملة، و«run» مش زي «run a program».</li>
-    <li style="margin-bottom:8px"><b>سيب اكتشاف اللغة تلقائي.</b> إلا لو النص قصير أوي (كلمة أو كلمتين)، ساعتها حدد اللغة بنفسك.</li>
-    <li style="margin-bottom:8px"><b>راجع قبل ما تنقل.</b> المترجم بترجم الكلمات، والتعبيرات الدارجة بتحتاج مراجعة منك.</li>
-    <li style="margin-bottom:8px"><b>اسمع النطق.</b> زرار السماع بيثبّت الكلمة في دماغك أسرع من قراءتها عشر مرات.</li>
-  </ol>
-  <h2 style="font-size:20px;margin:22px 0 10px">إمتى الترجمة الآلية مش كفاية</h2>
-  <p style="margin:0 0 12px">الترجمة الآلية ممتازة في الفهم السريع: تقرا مقال، تفهم رسالة، تعرف معنى مصطلح. ومش كفاية في تلات حالات: المستندات الرسمية، والنصوص اللي هتتنشر باسمك، والأمثال والتعبيرات الدارجة. في الحالات دي استخدمها كمسودة أولى وبعدها راجعها بنفسك.</p>
-  <p style="margin:0 0 12px">وفي المذاكرة بالتحديد، فيه طريقة أفضل من ترجمة الفصل كله: اقرا بالإنجليزي، وترجم المصطلح اللي وقفك بس. التفاصيل في <a href="./guide-translation-study">استخدام الترجمة في المذاكرة</a>، والفرق بين ترجمة الكلمات وترجمة المعنى في <a href="./guide-literal-translation">الترجمة الحرفية</a>.</p>
-  <h2 style="font-size:20px;margin:22px 0 10px">الخصوصية في سطر</h2>
-  <p style="margin:0 0 12px">السجل والقاموس والمفضلة محفوظين على جهازك. النص اللي بتترجمه بيتبعت لخدمة الترجمة عشان يترجم ويرجعلك، ومش بيتخزن عندنا. مفيش حساب ولا تسجيل. التفاصيل في <a href="./privacy">سياسة الخصوصية</a>.</p>
-</section>
-
-<footer>ترجمو — ترجمة فورية من غير تسجيل<br><b>صانع التطبيق: علي أحمد</b><div style="margin-top:8px;font-size:13px;line-height:2"><a href="./guides">أدلة الترجمة</a> · <a href="./about">عن ترجمو</a> · <a href="./faq">أسئلة شائعة</a> · <a href="./contact">اتصل بنا</a> · <a href="./privacy">سياسة الخصوصية</a></div></footer>
-
-<div class="pdfprog" id="pdfProg" hidden>
-  <div class="row"><div class="msg" id="pdfMsg">بجهز…</div><button class="mini" id="pdfCancel">إلغاء</button></div>
-  <div class="bar"><i id="pdfBarIn"></i></div>
-</div>
-
-<input type="file" id="pdfFullInput" accept=".pdf,application/pdf" class="vh">
-
-<div class="sheet" id="phrSheet">
-  <div class="bg" id="phrBg"></div>
-  <div class="panel">
-    <div class="head"><b>حزمة العبارات 🧳</b></div>
-    <div class="localnote" style="margin:0 14px 6px">٩٠ عبارة جاهزة للسفر بثماني لغات — شغالة من غير نت.</div>
-    <div class="phrwrap" id="phrBody"></div>
-  </div>
-</div>
+<footer>ترجمو — ترجمة فورية من غير تسجيل ولا إعلانات<br><b>صانع التطبيق: علي أحمد</b></footer>
 
 <div class="toast" id="toast"></div>
 
@@ -458,12 +332,13 @@ h1,h2,h3{letter-spacing:0;text-wrap:balance}
 
 <div class="camwrap" id="camWrap" hidden>
   <video id="camVideo" playsinline muted autoplay></video>
-  <img id="camSnap" alt="">
-  <div class="camres" id="camRes"></div>
+  <img class="camshot" id="camShot" alt="">
+  <div class="cammsg" id="camMsg" hidden></div>
   <div class="camtext" id="camText"></div>
   <div class="cambar">
     <button class="go" id="camShoot">اقرا وترجم</button>
     <button class="mini" id="camAutoBtn">تلقائي</button>
+    <button class="mini" id="camRetry">صورة تانية</button>
     <button class="mini" id="camClose">إغلاق</button>
   </div>
 </div>
@@ -472,20 +347,9 @@ h1,h2,h3{letter-spacing:0;text-wrap:balance}
   <div class="bg" id="dictBg"></div>
   <div class="panel">
     <div class="head"><b>قاموسي</b><input id="dictSearch" placeholder="دوّر في الكلمات…" autocomplete="off"></div>
-    <div class="dtabs"><button class="dtab on" id="dtabList">الكلمات</button><button class="dtab" id="dtabRev">مراجعة</button></div>
-    <div id="dictListWrap">
-      <div class="localnote" style="margin:0 14px 6px">📥 القاموس محفوظ على جهازك — بيتقري من غير نت. أي ترجمة قصيرة بتتحفظ لوحدها.</div>
-      <div class="langs" id="dictList"></div>
-      <div class="dictfoot">
-        <div class="addrow">
-          <input id="dwInput" placeholder="كلمة" autocomplete="off">
-          <input id="dtInput" placeholder="ترجمتها" autocomplete="off">
-          <button class="mini" id="dwAdd" aria-label="ضيف">➕</button>
-        </div>
-        <button class="mini" id="dictClear" style="width:100%">مسح القاموس كله</button>
-      </div>
-    </div>
-    <div id="dictRevWrap" hidden></div>
+    <div class="localnote" style="margin:6px 14px 0">📥 القاموس محفوظ على جهازك — بيتقري من غير نت.</div>
+    <div class="langs" id="dictList"></div>
+    <div class="dictfoot"><button class="mini" id="dictClear">مسح القاموس كله</button></div>
   </div>
 </div>
 
@@ -497,8 +361,6 @@ h1,h2,h3{letter-spacing:0;text-wrap:balance}
       <p class="anote">اختار ملف PDF أو Word. الملف بيتقري على جهازك ومش بيترفع لأي سيرفر. الملفات الكبيرة بتاخد وقت أطول.</p>
       <button class="go" id="docPick" style="width:100%;margin-bottom:8px">📄 اختار ملف PDF أو Word</button>
       <button class="mini" id="docImg" style="width:100%;padding:12px">🖼️ صورة (كاميرا أو معرض)</button>
-      <button class="mini" id="pdfFullBtn" style="width:100%;padding:12px;margin-top:8px">📄 PDF كامل — يترجم ويفضل بنفس الشكل</button>
-      <p class="anote">«PDF كامل» بيترجم كل صفحة ويرسم الترجمة مكان النص الأصلي، وبينزّل ملف جديد على جهازك. الملف نفسه مش بيترفع لأي سيرفر — النص بس هو اللي بيتبعت للترجمة. الملفات الطويلة بتاخد وقت.</p>
     </div>
   </div>
 </div>
@@ -535,10 +397,10 @@ h1,h2,h3{letter-spacing:0;text-wrap:balance}
       <div class="abig">ترجمو</div>
       <div class="asub">مترجم فوري عربي/إنجليزي وأكتر من 100 لغة</div>
       <div class="arow"><span>صانع التطبيق</span><b>علي أحمد</b></div>
-      <div class="arow"><span>الإصدار</span><b>1.1</b></div>
+      <div class="arow"><span>الإصدار</span><b>1.0</b></div>
       <div class="arow"><span>السعر</span><b>مجاني</b></div>
       <div class="arow"><span>زر «من الحافظة» في الأدوات</span><button class="mini" id="clipToggle">شغالة</button></div>
-      <p class="anote">جديد في ١.١: ترجمة بالكاميرا بلقطة ثابتة، ترجمة PDF كامل بنفس الشكل، قاموس شخصي بالمراجعة، وضع ترجمة صوت، وحزمة عبارات للسفر شغالة من غير نت.<br><br>الترجمة نفسها محتاجة إنترنت. التطبيق بيفتح ويشتغل أوفلاين، والسجل محفوظ على جهازك بس. مفيش تسجيل ولا تتبع.</p>
+      <p class="anote">الترجمة نفسها محتاجة إنترنت. التطبيق بيفتح ويشتغل أوفلاين، والسجل محفوظ على جهازك بس. مفيش تسجيل ولا إعلانات ولا تتبع.</p>
       <button class="mini" id="shareApp" style="width:100%;padding:12px;margin-bottom:8px">🔗 شارك التطبيق مع حد</button>
       <button class="go" id="infoClose" style="width:100%">تمام</button>
     </div>
@@ -601,7 +463,7 @@ var RTL={ar:1,he:1,fa:1,ur:1,ckb:1,ps:1,sd:1,ug:1,yi:1,dv:1};
 
 /* ---------- state ---------- */
 var S={
-  src:(function(){var v=localStorage.getItem("targemo.src");return (v&&(v==="auto"||L[v]))?v:"auto"})(),
+  src:(function(){var v=localStorage.getItem("targemo.src");return (v&&(v==="auto"||L[v]))?v:"ar"})(),
   tgt:(function(){var v=localStorage.getItem("targemo.tgt");return (v&&L[v]&&v!=="auto")?v:"en"})(),
   text:"", out:"", detected:"",
   auto:localStorage.getItem("targemo.auto")!=="0",
@@ -816,35 +678,6 @@ function doTranslate(){
     setStatus(((Date.now()-t0)/1000).toFixed(1)+" ثانية");
     lastTranslated=text;lastPair=S.src+">"+S.tgt;
     pushHistory();
-    /* لو النص اللي كتبه بنفس لغة الترجمة، مفيش ترجمة بتحصل — نلفّ الاتجاه ونقول له */
-    if(S.detected&&S.detected===S.tgt){
-      var other=(S.detected==="ar")?"en":"ar";
-      if(S.src!=="auto"&&S.src!==S.detected)other=S.src;
-      var wasTgt=S.tgt;
-      return translateAll(S.detected,other,text).then(function(r3){
-        if(r3&&r3.text){S.out=r3.text;}
-        S.tgt=other;savePrefs();renderLangs();renderOut();
-        $("detected").textContent="النص اللي كتبته "+nameOf(S.detected)+"، والترجمة كانت لـ"+nameOf(wasTgt)+" كمان — حوّلتها لـ"+nameOf(other);
-        lastTranslated=text;lastPair=S.detected+">"+other;
-      });
-    }
-    /* الاتجاه اليدوي: لو النص مش باللغة اللي اختارها، نقول له ونظبط الاتجاه على اللغة الحقيقية */
-    if(S.src!=="auto"){
-      var sameOut=((S.out||"").trim().toLowerCase()===(text||"").trim().toLowerCase());
-      var mism=!!(S.detected&&S.detected!==S.src);
-      if(sameOut||mism){
-        return translateAll("auto",S.tgt,text).then(function(r2){
-          var det=(r2&&r2.detected)||S.detected||"";
-          if(r2&&r2.text){S.out=r2.text;S.detected=det;}
-          renderOut();
-          if(det&&det===S.tgt){
-            $("detected").textContent="النص اللي كتبته "+nameOf(det)+" — نفس لغة الترجمة فمفيش تغيير. غيّر الاتجاه أو اكتب بالـ"+nameOf(S.src);
-          }else{
-            $("detected").textContent="النص اللي كتبته "+(det?nameOf(det):"مش "+nameOf(S.src))+" — ظبطت الاتجاه عليه وترجمته";
-          }
-        });
-      }
-    }
   }).catch(function(e){
     setStatus("");
     if(!navigator.onLine){toast("مفيش نت دلوقتي — الترجمة محتاجة إنترنت");return;}
@@ -1130,29 +963,66 @@ function translateLink(){
 }
 
 /* ---------- live camera translation ---------- */
-var camStream=null,camTimer=null,camBusy=false,camLast="";
-function openCam(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("الكاميرا مش متاحة هنا");return;}
-  $("camWrap").hidden=false;
+var camStream=null,camTimer=null,camBusy=false,camLast="",camOut="";
+function camSay(html){
+  var m=$("camMsg");
+  if(!m)return;
+  if(!html){m.hidden=true;m.innerHTML="";return;}
+  m.innerHTML=html;m.hidden=false;
+  var r=document.getElementById("camRetry2");
+  if(r)r.onclick=camRetry;
+}
+function camErrText(err){
+  var n=(err&&err.name)||"";
+  if(n==="NotAllowedError"||n==="PermissionDeniedError"||n==="SecurityError")
+    return '<b>مش مسموح بالكاميرا</b><div>المتصفح رافض يفتح الكاميرا. دوس على أيقونة القفل جنب عنوان الموقع ← صلاحيات الموقع ← الكاميرا ← اسمح، وبعدين جرّب تاني.</div>';
+  if(n==="NotFoundError"||n==="OverconstrainedError"||n==="DevicesNotFoundError")
+    return '<b>مفيش كاميرا على الجهاز</b><div>الجهاز اللي بيفتح منه التطبيق مالوش كاميرا متاحة. جرّب من الموبايل، أو استخدم «صورة» وارفع صورة من المعرض.</div>';
+  if(n==="NotReadableError"||n==="TrackStartError")
+    return '<b>الكاميرا مشغولة</b><div>في تطبيق تاني فاتح الكاميرا. اقفله وجرّب تاني.</div>';
+  return '<b>مش قادر أفتح الكاميرا</b><div>لو الصفحة مفتوحة من لينك قديم أو المتصفح قديم، حدّث الصفحة وجرّب تاني. كمان ممكن تستخدم «صورة» وترفع صورة من المعرض.</div>';
+}
+function camReset(){
+  camLast="";camOut="";
+  $("camShot").classList.remove("on");
   $("camText").classList.remove("on");
+  $("camText").innerHTML="";
+  camSay("");
+  $("camShoot").textContent="اقرا وترجم";
+}
+function openCam(){
+  camReset();
+  $("camWrap").hidden=false;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    camSay('<b>الكاميرا مش متاحة هنا</b><div>المتصفح ده مش بيدعم الكاميرا من الصفحة. جرّب من كروم على الموبايل، أو استخدم «صورة» وارفع صورة من المعرض.</div>');
+    return;
+  }
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false}).then(function(st){
     camStream=st;
     $("camVideo").srcObject=st;
     return $("camVideo").play();
-  }).catch(function(){
-    toast("مش قادر أفتح الكاميرا — اسمح للمتصفح");
-    closeCam();
+  }).catch(function(err){
+    camSay(camErrText(err));
   });
+}
+function camRetry(){
+  if(camTimer){clearInterval(camTimer);camTimer=null;$("camAutoBtn").classList.remove("on")}
+  camReset();
 }
 function closeCam(){
   if(camTimer){clearInterval(camTimer);camTimer=null}
   $("camAutoBtn").classList.remove("on");
   if(camStream){camStream.getTracks().forEach(function(t){t.stop()});camStream=null;}
   $("camWrap").hidden=true;
+  camSay("");
   if(camLast){
-    $("input").value=camLast;updateCount();camLast="";
-    doTranslate();
+    $("input").value=camLast;updateCount();
+    if(camOut){S.text=camLast;S.out=camOut;renderOut();}
+    toast(camOut?"النص والترجمة اتحطوا في الخانة":"النص اتقرا — الترجمة محتاجة نت");
   }
+  camLast="";camOut="";
+  $("camShot").classList.remove("on");
+  $("camText").classList.remove("on");
 }
 function grabFrame(){
   var v=$("camVideo");
@@ -1163,28 +1033,56 @@ function grabFrame(){
   c.getContext("2d").drawImage(v,0,0,c.width,c.height);
   return c.toDataURL("image/jpeg",0.9);
 }
+function camStillShot(data){
+  if(!data)return;
+  $("camShot").src=data;
+  $("camShot").classList.add("on");
+}
 function camShot(){
   if(camBusy)return;
+  var auto=$("camAutoBtn").classList.contains("on");
   var data=grabFrame();
-  if(!data)return;
+  if(!data){
+    if(!auto)camSay('<b>الكاميرا لسه بتفتح</b><div>استنى لحظة صغيرة وجرّب تاني.</div><button class="mini" id="camRetry2">جرّب تاني</button>');
+    return;
+  }
   camBusy=true;
   $("camShoot").textContent="بقرا…";
+  camSay("");
+  $("camText").classList.add("on");
+  $("camText").innerHTML="<div>بقرا النص…</div>";
   getWorker().then(function(w){
     return w.recognize(data).then(function(out){return (out&&out.data&&out.data.text)||""});
   }).then(function(text){
     text=(text||"").replace(/[ \t]+\n/g,"\n").trim();
-    if(!text){$("camText").classList.add("on");$("camText").innerHTML='<div>مش شايف نص — قرّب الكاميرا من الورقة</div>';return;}
-    camLast=text;
-    autoPairFor(text);
+    if(!text){
+      if(auto){$("camText").classList.remove("on");return;}
+      if(camTimer){clearInterval(camTimer);camTimer=null;$("camAutoBtn").classList.remove("on")}
+      $("camText").classList.remove("on");
+      camStillShot(data);
+      camSay('<b>مفيش نص واضح في الصورة</b><div>قرّب الكاميرا من الورقة أو اللافتة، خلّي الإضاءة أحسن، وخليك ثابت لحظة. وبعدين دوس «جرّب تاني».</div><button class="mini" id="camRetry2">جرّب تاني</button>');
+      return;
+    }
+    if(camTimer){clearInterval(camTimer);camTimer=null;$("camAutoBtn").classList.remove("on")}
+    camStillShot(data);
+    camLast=text;autoPairFor(text);
     return translateAll(S.src,S.tgt,text).then(function(r){
+      camOut=r.text||"";
       $("camText").classList.add("on");
       $("camText").innerHTML="";
       var big=document.createElement("div");big.textContent=r.text;
-      var small=document.createElement("small");small.textContent=text.slice(0,120);
+      var small=document.createElement("small");small.textContent=text.slice(0,140);
       $("camText").appendChild(big);$("camText").appendChild(small);
       speak(r.text,S.tgt);
+    }).catch(function(){
+      camOut="";
+      $("camText").classList.remove("on");
+      camSay('<b>النص اتقرا بس الترجمة محتاجة نت</b><div>النص اللي لقيناه محفوظ — اقفل الكاميرا وهتلاقيه في الخانة، وترجمه لما النت يرجع.</div><button class="mini" id="camRetry2">جرّب تاني</button>');
     });
-  }).catch(function(){}).then(function(){
+  }).catch(function(){
+    $("camText").classList.remove("on");
+    camSay('<b>مش قادر أقرا الصورة</b><div>قراءة النص محتاجة نت أول مرة عشان تنزّل نماذج القراءة (حوالي 3 ميجا)، وبعد كده بتشتغل من غير نت.</div><button class="mini" id="camRetry2">جرّب تاني</button>');
+  }).then(function(){
     camBusy=false;$("camShoot").textContent="اقرا وترجم";
   });
 }
@@ -1678,6 +1576,7 @@ $("docPick").onclick=function(){$("docSheet").classList.remove("open");$("docInp
 $("docImg").onclick=function(){$("docSheet").classList.remove("open");$("ocrSheet").classList.add("open")};
 $("docInput").onchange=function(e){handleDocument(e.target.files&&e.target.files[0]);this.value=""};
 $("camShoot").onclick=camShot;
+$("camRetry").onclick=camRetry;
 $("camClose").onclick=closeCam;
 $("camAutoBtn").onclick=function(){
   if(camTimer){clearInterval(camTimer);camTimer=null;this.classList.remove("on");return;}
@@ -1723,7 +1622,7 @@ $("infoBtn").onclick=function(){$("infoSheet").classList.add("open")};
 $("infoBg").onclick=function(){$("infoSheet").classList.remove("open")};
 $("infoClose").onclick=function(){$("infoSheet").classList.remove("open")};
 $("shareApp").onclick=function(){
-  var url="https://targemo.pages.dev/";
+  var url="https://a05629094-cloud.github.io/targemo/";
   var data={title:"ترجمو — مترجم فوري",text:"ترجمو: مترجم فوري عربي/إنجليزي وأكتر من 100 لغة",url:url};
   if(navigator.share){navigator.share(data).catch(function(){})}
   else copyText(url).then(function(){toast("اتنسخ لينك التطبيق — ابعته لأي حد")}).catch(function(){toast(url)});
@@ -1769,9 +1668,5 @@ if("serviceWorker" in navigator){
   });
 }
 </script>
-<script src="./phrases.js?v=1"></script>
-<script src="./targemo-plus.js?v=1"></script>
-<script src="./install-app.js?v=1" data-app="ترجمو" data-accent="var(--btn-bg,#0B1B2B)" data-accent-ink="var(--btn-ink,#ffffff)" data-mount="header" data-where="after"></script>
-<script src="./migrate-banner.js?v=1" defer></script>
 </body>
 </html>
