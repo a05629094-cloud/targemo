@@ -799,17 +799,21 @@ function doTranslate(){
     lastTranslated=text;lastPair=S.src+">"+S.tgt;
     pushHistory();
     /* الاتجاه اليدوي: لو النص مش باللغة اللي اختارها، نقول له ونظبط الاتجاه على اللغة الحقيقية */
-    if(S.src!=="auto"&&S.detected&&S.detected!==S.src){
-      if(S.detected===S.tgt){
-        $("detected").textContent="النص اللي كتبته أصله "+nameOf(S.detected)+" — نفس لغة الترجمة، فمفيش تغيير. غيّر الاتجاه أو اكتب بالـ"+nameOf(S.src);
-        return;
+    if(S.src!=="auto"){
+      var sameOut=((S.out||"").trim().toLowerCase()===(text||"").trim().toLowerCase());
+      var mism=!!(S.detected&&S.detected!==S.src);
+      if(sameOut||mism){
+        return translateAll("auto",S.tgt,text).then(function(r2){
+          var det=(r2&&r2.detected)||S.detected||"";
+          if(r2&&r2.text){S.out=r2.text;S.detected=det;}
+          renderOut();
+          if(det&&det===S.tgt){
+            $("detected").textContent="النص اللي كتبته "+nameOf(det)+" — نفس لغة الترجمة فمفيش تغيير. غيّر الاتجاه أو اكتب بالـ"+nameOf(S.src);
+          }else{
+            $("detected").textContent="النص اللي كتبته "+(det?nameOf(det):"مش "+nameOf(S.src))+" — ظبطت الاتجاه عليه وترجمته";
+          }
+        });
       }
-      var note="النص اللي كتبته "+nameOf(S.detected)+" مش "+nameOf(S.src)+" — ظبطت الاتجاه على "+nameOf(S.detected);
-      $("detected").textContent=note;
-      return translateAll("auto",S.tgt,text).then(function(r2){
-        if(r2&&r2.text){S.out=r2.text;S.detected=r2.detected||S.detected;}
-        renderOut();$("detected").textContent=note;
-      });
     }
   }).catch(function(e){
     setStatus("");
