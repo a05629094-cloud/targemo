@@ -583,7 +583,7 @@ var RTL={ar:1,he:1,fa:1,ur:1,ckb:1,ps:1,sd:1,ug:1,yi:1,dv:1};
 
 /* ---------- state ---------- */
 var S={
-  src:(function(){var v=localStorage.getItem("targemo.src");return (v&&(v==="auto"||L[v]))?v:"ar"})(),
+  src:(function(){var v=localStorage.getItem("targemo.src");return (v&&(v==="auto"||L[v]))?v:"auto"})(),
   tgt:(function(){var v=localStorage.getItem("targemo.tgt");return (v&&L[v]&&v!=="auto")?v:"en"})(),
   text:"", out:"", detected:"",
   auto:localStorage.getItem("targemo.auto")!=="0",
@@ -798,6 +798,19 @@ function doTranslate(){
     setStatus(((Date.now()-t0)/1000).toFixed(1)+" ثانية");
     lastTranslated=text;lastPair=S.src+">"+S.tgt;
     pushHistory();
+    /* الاتجاه اليدوي: لو النص مش باللغة اللي اختارها، نقول له ونظبط الاتجاه على اللغة الحقيقية */
+    if(S.src!=="auto"&&S.detected&&S.detected!==S.src){
+      if(S.detected===S.tgt){
+        $("detected").textContent="النص اللي كتبته أصله "+nameOf(S.detected)+" — نفس لغة الترجمة، فمفيش تغيير. غيّر الاتجاه أو اكتب بالـ"+nameOf(S.src);
+        return;
+      }
+      var note="النص اللي كتبته "+nameOf(S.detected)+" مش "+nameOf(S.src)+" — ظبطت الاتجاه على "+nameOf(S.detected);
+      $("detected").textContent=note;
+      return translateAll("auto",S.tgt,text).then(function(r2){
+        if(r2&&r2.text){S.out=r2.text;S.detected=r2.detected||S.detected;}
+        renderOut();$("detected").textContent=note;
+      });
+    }
   }).catch(function(e){
     setStatus("");
     if(!navigator.onLine){toast("مفيش نت دلوقتي — الترجمة محتاجة إنترنت");return;}
