@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#0B1B2B">
 <title>ترجمو — مترجم فوري</title>
 <meta name="description" content="ترجمو — مترجم سريع بين العربي والإنجليزي وأكتر من 100 لغة. ترجم، اسمع، انسخ، وشارك، من غير تسجيل ولا إعلانات.">
-<link rel="manifest" href="/targemo/manifest.webmanifest">
-<link rel="icon" href="/targemo/favicon.ico" sizes="any">
-<link rel="shortcut icon" href="/targemo/favicon.ico">
-<link rel="icon" type="image/png" sizes="48x48" href="/targemo/icon-48.png">
-<link rel="icon" type="image/png" sizes="96x96" href="/targemo/icon-96.png">
-<link rel="icon" type="image/png" sizes="144x144" href="/targemo/icon-144.png">
-<link rel="icon" type="image/png" href="/targemo/icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/targemo/app-icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/targemo/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="shortcut icon" href="./favicon.ico">
+<link rel="icon" type="image/png" sizes="48x48" href="./icon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="./icon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="./icon-144.png">
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./app-icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ترجمو">
 <style>
@@ -1656,7 +1656,7 @@ $("infoBtn").onclick=function(){$("infoSheet").classList.add("open")};
 $("infoBg").onclick=function(){$("infoSheet").classList.remove("open")};
 $("infoClose").onclick=function(){$("infoSheet").classList.remove("open")};
 $("shareApp").onclick=function(){
-  var url="https://a05629094-cloud.github.io/targemo/";
+  var url="https://targemo.pages.dev/";
   var data={title:"ترجمو — مترجم فوري",text:"ترجمو: مترجم فوري عربي/إنجليزي وأكتر من 100 لغة",url:url};
   if(navigator.share){navigator.share(data).catch(function(){})}
   else copyText(url).then(function(){toast("اتنسخ لينك التطبيق — ابعته لأي حد")}).catch(function(){toast(url)});

@@ -1,9 +1,20 @@
 /* ترجمو — service worker: offline shell, always-fresh HTML */
-var CACHE="targemo-v3";
+var CACHE="targemo-v4";
 var SHELL=["./","./index.html", './install-app.js?v=1',"./phrases.js?v=1","./targemo-plus.js?v=1","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./cairo-arabic.woff2","./cairo-latin.woff2"];
+/* نخزّن نسخة نضيفة من كل ملف — ردود التحويل (308) متتخزّنش */
+function cleanFetch(u){
+  return fetch(new Request(u,{cache:"reload"})).then(function(r){
+    if(!r||r.status!==200)return null;
+    return r.arrayBuffer().then(function(b){return new Response(b,{status:200,statusText:"OK",headers:r.headers});});
+  });
+}
 self.addEventListener("install",function(e){
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL).catch(function(){})}));
+  e.waitUntil(caches.open(CACHE).then(function(c){
+    return Promise.all(SHELL.map(function(u){
+      return cleanFetch(u).then(function(clean){ if(clean) return c.put(u,clean); }).catch(function(){});
+    }));
+  }));
 });
 self.addEventListener("activate",function(e){
   e.waitUntil(caches.keys().then(function(ks){
